@@ -1,0 +1,21 @@
+import express from "express";
+const app = express();
+app.use(express.json());
+
+let comments = [];
+let id = 1;
+
+app.post("/comments", (req, res) => {
+  const { text, parentId } = req.body;
+  const comment = { id: id++, text, parentId: parentId || null };
+  comments.push(comment);
+  res.json(comment);
+});
+
+app.get("/comments", (req, res) => {
+  const buildTree = pid =>
+    comments.filter(c => c.parentId === pid).map(c => ({ ...c, replies: buildTree(c.id) }));
+  res.json(buildTree(null));
+});
+
+app.listen(3005);
